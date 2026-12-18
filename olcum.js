@@ -1,5 +1,11 @@
 (()=>{
+// GA4: basic consent mode. Do not load Google until analytics consent is granted.
 const id='G-K2Q65DKHDL',key='ke-olcum-v1';
+let started=false;
+window.dataLayer=window.dataLayer||[];
+window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
+const tag=window.gtag;
+tag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 let choice;
 try{choice=localStorage.getItem(key)}catch{}
 const panel=document.createElement('aside');
@@ -10,6 +16,7 @@ function save(v){try{localStorage.setItem(key,v)}catch{}panel.hidden=true;
 if(v==='yes'&&choice!=='yes')start();
 if(v==='no'&&choice==='yes'){
 window['ga-disable-'+id]=true;
+tag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 for(const c of document.cookie.split(';')){const n=c.trim().split('=')[0];if(/^_ga($|_)/.test(n))for(const d of ['','; Domain=kediendeksi.com'])document.cookie=n+'=; Max-Age=0; Path=/'+d}
 location.reload()}
 choice=v}
@@ -21,11 +28,13 @@ const link=document.querySelector('footer a[href="/gizlilik/"]');
 if(link){const a=document.createElement('a');a.href='#olcum';a.textContent='Çerez tercihleri';a.onclick=e=>{e.preventDefault();panel.hidden=false;panel.querySelector('button').focus()};link.after(a)}
 if(choice==='yes')start();
 function start(){
-window.dataLayer=window.dataLayer||[];
-function tag(){window.dataLayer.push(arguments)}
+if(started)return;
+started=true;
+window['ga-disable-'+id]=false;
+tag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 tag('js',new Date());
 tag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:'',cookie_expires:15552000});
-const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(script);
+const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id=G-K2Q65DKHDL';document.head.append(script);
 document.querySelector('form#calc')?.addEventListener('input',e=>{if(e.isTrusted)tag('event','arac_kullanimi',{arac:location.pathname})},{once:true})
 }
 })();
